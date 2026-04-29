@@ -1,0 +1,221 @@
+/************************************************************
+ * IMAGE GALLERY SYSTEM
+ * Purpose: switch main image based on thumbnail click
+ ************************************************************/
+
+const main = document.getElementById("mainImage");
+const thumbs = document.querySelectorAll(".thumb");
+
+const images = [
+  "./images/image-product-1.jpg",
+  "./images/image-product-2.jpg",
+  "./images/image-product-3.jpg",
+  "./images/image-product-4.jpg",
+];
+
+// tracks which image is currently selected
+let currentImageIndex = 0;
+
+thumbs.forEach((thumb) => {
+  thumb.addEventListener("click", () => {
+    // update state
+    currentImageIndex = Number(thumb.dataset.index);
+
+    // update UI (main image)
+    main.src = images[currentImageIndex];
+
+    // update active thumbnail UI
+    thumbs.forEach((t) => t.classList.remove("active"));
+    thumb.classList.add("active");
+  });
+});
+
+
+/************************************************************
+ * QUANTITY SYSTEM
+ * Purpose: control number of items user wants before adding to cart
+ ************************************************************/
+
+const minus = document.getElementById("qtyMinus");
+const valued = document.getElementById("qtyValue");
+const plus = document.getElementById("qtyPlus");
+
+// temporary selection before adding to cart
+let quantity = 0;
+
+// updates quantity display in UI
+function renderQuantity() {
+  valued.textContent = quantity;
+}
+
+plus.addEventListener("click", () => {
+  quantity++;
+  renderQuantity();
+});
+
+minus.addEventListener("click", () => {
+  if (quantity > 0) {
+    quantity--;
+    renderQuantity();
+  }
+});
+
+
+/************************************************************
+ * CART STATE SYSTEM
+ * Purpose: store final items user added
+ ************************************************************/
+
+let cart = {
+  quantity: 0,
+  image: null
+};
+
+const AddBtn = document.getElementById("addToCart");
+const dropDown = document.getElementById("cartDropdown");
+const cartBadge = document.getElementById("cartBadge");
+const cartEmpty = document.getElementById("cartEmpty");
+const cartItems = document.getElementById("cartItems");
+const cartCheckout = document.getElementById("cartCheckout");
+const cartToggle = document.getElementById("cartToggle");
+
+let isCartOpen = false;
+
+
+/************************************************************
+ * RENDER CART SYSTEM
+ * Purpose: convert cart state → UI display
+ ************************************************************/
+
+function renderCart() {
+
+  // CASE 1: empty cart
+  if (cart.quantity === 0) {
+    cartEmpty.style.display = "block";
+    cartItems.style.display = "none";
+    cartCheckout.style.display = "none";
+    return;
+  }
+
+  // CASE 2: cart has items
+  cartEmpty.style.display = "none";
+  cartItems.style.display = "block";
+  cartCheckout.style.display = "block";
+
+  const price = 125;
+  const total = price * cart.quantity;
+
+  // build cart UI dynamically from state
+  cartItems.innerHTML = `
+    <div class="cart-item">
+      <img src="${cart.image}" width="50" />
+
+      <div>
+        <p>Fall Limited Edition Sneakers</p>
+        <p>
+          $${price}.00 x ${cart.quantity}
+          <strong>$${total}.00</strong>
+        </p>
+      </div>
+
+      <button class="cart-item-remove">
+        <svg width="24px" height="24px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M10 12V17" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14 12V17" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M4 7H20" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M6 10V18C6 19.6569 7.34315 21 9 21H15C16.6569 21 18 19.6569 18 18V10" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9 5C9 3.89543 9.89543 3 11 3H13C14.1046 3 15 3.89543 15 5V7H9V5Z" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+
+      </button>
+    </div>
+  `;
+
+  // attach delete event AFTER DOM is created
+  attachRemoveHandler();
+}
+
+
+/************************************************************
+ * ADD TO CART SYSTEM
+ * Purpose: move quantity → cart state
+ ************************************************************/
+
+AddBtn.addEventListener("click", () => {
+
+  // prevent adding zero items
+  if (quantity === 0) return;
+
+  // update cart state
+  cart.quantity += quantity;
+  cart.image = images[currentImageIndex];
+
+  // update badge UI
+  cartBadge.textContent = cart.quantity;
+  cartBadge.classList.toggle("visible", cart.quantity > 0);
+
+  // reset temporary quantity
+  quantity = 0;
+  renderQuantity();
+
+  // re-render cart UI
+  renderCart();
+});
+
+
+/************************************************************
+ * CART TOGGLE SYSTEM
+ * Purpose: open/close dropdown
+ ************************************************************/
+
+cartToggle.addEventListener("click", () => {
+  isCartOpen = !isCartOpen;
+  dropDown.style.display = isCartOpen ? "block" : "none";
+});
+
+
+/************************************************************
+ * DELETE ITEM SYSTEM
+ * Purpose: reset cart state when user removes item
+ ************************************************************/
+
+function attachRemoveHandler() {
+  const removeBtn = document.querySelector(".cart-item-remove");
+
+  if (!removeBtn) return;
+
+  removeBtn.addEventListener("click", () => {
+
+    // reset state
+    cart.quantity = 0;
+    cart.image = null;
+
+    // reset badge UI
+    cartBadge.textContent = 0;
+    cartBadge.classList.remove("visible");
+
+    dropDown.style.display = "none";
+    // re-render UI
+    renderCart();
+  });
+}
+
+
+
+//menu
+const menu = document.querySelector('.nav-links');
+const menuBtn = document.querySelector('#open-menu-btn');
+const closeBtn = document.querySelector('#close-menu-btn');
+
+menuBtn.addEventListener('click', ()=>{
+      menu.style.display = 'flex';
+      menuBtn.style.display = 'none';
+      closeBtn.style.display = 'inline-block';
+})
+
+//close nav menu 
+closeBtn.addEventListener('click', ()=>{
+   menu.style.display = 'none';
+   menuBtn.style.display = 'inline-block';
+   closeBtn.style.display = 'none';
+})
